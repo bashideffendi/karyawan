@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaryawanKu — Manajemen Karyawan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0f1a14;
+  --bg-secondary: #162019;
+  --bg-card: #1a2820;
+  --bg-card-hover: #1f3028;
+  --bg-input: #0d1610;
+  --bg-sidebar: #0c1410;
+  --accent: #c47d52;
+  --accent-light: #d99a72;
+  --accent-dark: #a66540;
+  --accent-glow: rgba(196,125,82,0.15);
+  --emerald: #3d8b6e;
+  --emerald-light: #4fa882;
+  --emerald-dark: #2d6b52;
+  --cream: #f5f0e8;
+  --cream-dim: #c8bfb2;
+  --cream-muted: #8a8278;
+  --text-primary: #f5f0e8;
+  --text-secondary: #a8a094;
+  --text-muted: #6b6560;
+  --border: rgba(196,125,82,0.12);
+  --border-strong: rgba(196,125,82,0.25);
+  --danger: #c45252;
+  --danger-light: #d97272;
+  --success: #3d8b6e;
+  --warning: #c4a552;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.6);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Instrument Sans', -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: transform var(--transition);
+}
+
+.sidebar-header {
+  padding: 28px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--cream);
+  letter-spacing: -0.5px;
+}
+
+.logo span { color: var(--accent); }
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  padding: 16px 12px 8px;
+  font-weight: 700;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+}
+
+.nav-item:hover {
+  background: var(--accent-glow);
+  color: var(--cream);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+  color: var(--bg-primary);
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(196,125,82,0.3);
+}
+
+.nav-item .icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: var(--bg-primary);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  min-width: 22px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--emerald));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--bg-primary);
+}
+
+.user-name { font-weight: 600; font-size: 13px; color: var(--cream); }
+.user-role { font-size: 11px; color: var(--text-muted); }
+
+.main {
+  flex: 1;
+  margin-left: 260px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+}
+
+.topbar-left { display: flex; align-items: center; gap: 20px; }
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--cream);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px 10px 40px;
+  color: var(--cream);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  width: 280px;
+  transition: all var(--transition);
+  outline: none;
+}
+
+.search-box input::placeholder { color: var(--text-muted); }
+.search-box input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: none;
+  outline: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: var(--bg-primary);
+  box-shadow: 0 4px 16px rgba(196,125,82,0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(196,125,82,0.35);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px 12px;
+}
+
+.btn-ghost:hover { color: var(--cream); background: var(--accent-glow); }
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: var(--danger-light);
+  transform: translateY(-1px);
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.content {
+  flex: 1;
+  padding: 28px 32px;
+}
+
+.page { display: none; animation: fadeIn 0.35s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+
+.stat-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.stat-card:nth-child(1)::before { background: var(--accent); }
+.stat-card:nth-child(2)::before { background: var(--emerald); }
+.stat-card:nth-child(3)::before { background: var(--warning); }
+.stat-card:nth-child(4)::before { background: var(--danger); }
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+
+.stat-card:nth-child(1) .stat-icon { background: var(--accent-glow); color: var(--accent); }
+.stat-card:nth-child(2) .stat-icon { background: rgba(61,139,110,0.15); color: var(--emerald-light); }
+.stat-card:nth-child(3) .stat-icon { background: rgba(196,165,82,0.15); color: var(--warning); }
+.stat-card:nth-child(4) .stat-icon { background: rgba(196,82,82,0.15); color: var(--danger); }
+
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--cream);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.stat-change.up { background: rgba(61,139,110,0.15); color: var(--emerald-light); }
+.stat-change.down { background: rgba(196,82,82,0.15); color: var(--danger-light); }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+.filter-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-xs);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.filter-btn.active {
+  background: var(--accent);
+  color: var(--bg-primary);
+}
+
+.filter-btn:hover:not(.active) {
+  color: var(--cream);
+  background: var(--accent-glow);
+}
+
+.table-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--transition);
+}
+
+thead th:hover { color: var(--accent); }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg-card-hover); }
+
+tbody td {
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.employee-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employee-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.employee-name {
+  font-weight: 600;
+  color: var(--cream);
+  font-size: 14px;
+}
+
+.employee-email {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.badge-active {
+  background: rgba(61,139,110,0.15);
+  color: var(--emerald-light);
+}
+
+.badge-active::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald-light);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.badge-inactive {
+  background: rgba(196,82,82,0.15);
+  color: var(--danger-light);
+}
+
+.badge-probation {
+  background: rgba(196,165,82,0.15);
+  color: var(--warning);
+}
+
+.dept-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent-glow);
+  color: var(--accent-light);
+}
+
+.actions-cell {
+  display: flex;
+  gap: 4px;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all var(--transition);
+}
+
+.action-btn:hover { background: var(--accent-glow); color: var(--accent); }
+.action-btn.delete:hover { background: rgba(196,82,82,0.15); color: var(--danger); }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.pagination-info { font-size: 12px; color: var(--text-muted); }
+
+.pagination-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.page-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all var(--transition);
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-primary);
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  width: 560px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+}
+
+.modal-close:hover { background: rgba(196,82,82,0.15); color: var(--danger); }
+
+.modal-body { padding: 24px 28px; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-input, .form-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  color: var(--cream);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  transition: all var(--transition);
+  outline: none;
+  width: 100%;
+}
+
+.form-input:focus, .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236b6560'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.form-select option { background: var(--bg-card); color: var(--cream); }
+
+.modal-footer {
+  padding: 18px 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.detail-item { display: flex; flex-direction: column; gap: 4px; }
+.detail-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.detail-value {
+  font-size: 14px;
+  color: var(--cream);
+  font-weight: 500;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 24px;
+  font-family: 'Playfair Display', serif;
+}
+
+.detail-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.detail-position {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-width: 280px;
+}
+
+.toast.removing { animation: toastOut 0.3s ease forwards; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(40px); }
+}
+
+.toast-icon { font-size: 18px; }
+.toast-success .toast-icon { color: var(--emerald-light); }
+.toast-error .toast-icon { color: var(--danger); }
+.toast-message { font-size: 13px; color: var(--cream); font-weight: 500; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.empty-text { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+.empty-sub { font-size: 13px; }
+
+.dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.dept-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.dept-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.dept-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 14px;
+  background: var(--accent-glow);
+}
+
+.dept-card-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 4px;
+}
+
+.dept-card-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.confirm-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+  z-index: 250;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-overlay.show { display: flex; }
+
+.confirm-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+  max-width: 400px;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.confirm-icon { font-size: 48px; margin-bottom: 16px; }
+.confirm-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+.confirm-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6; }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-toggle { display: flex; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .topbar { padding: 14px 20px; }
+  .content { padding: 20px; }
+  .search-box input { width: 200px; }
+  .table-container { overflow-x: auto; }
+  table { min-width: 700px; }
+}
+
+.color-1 { background: linear-gradient(135deg, #c47d52, #a66540); color: #0f1a14; }
+.color-2 { background: linear-gradient(135deg, #3d8b6e, #2d6b52); color: #0f1a14; }
+.color-3 { background: linear-gradient(135deg, #527dc4, #4065a6); color: #0f1a14; }
+.color-4 { background: linear-gradient(135deg, #c452a6, #a64085); color: #0f1a14; }
+.color-5 { background: linear-gradient(135deg, #c4a552, #a68a40); color: #0f1a14; }
+.color-6 { background: linear-gradient(135deg, #52c4b8, #40a69a); color: #0f1a14; }
+.color-7 { background: linear-gradient(135deg, #8b52c4, #6e40a6); color: #0f1a14; }
+.color-8 { background: linear-gradient(135deg, #c46852, #a65540); color: #0f1a14; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">Karyawan<span>Ku</span></div>
+    <div class="logo-sub">Sistem Manajemen</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Menu Utama</div>
+    <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+      <span class="icon">&#9632;</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="employees" onclick="navigateTo('employees')">
+      <span class="icon">&#9775;</span> Karyawan
+      <span class="nav-badge" id="empCount">0</span>
+    </div>
+    <div class="nav-item" data-page="departments" onclick="navigateTo('departments')">
+      <span class="icon">&#9878;</span> Departemen
+    </div>
+    <div class="nav-section">Lainnya</div>
+    <div class="nav-item" onclick="showToast('Fitur laporan segera hadir', 'info')">
+      <span class="icon">&#9776;</span> Laporan
+    </div>
+    <div class="nav-item" onclick="showToast('Fitur pengaturan segera hadir', 'info')">
+      <span class="icon">&#9881;</span> Pengaturan
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">AB</div>
+      <div>
+        <div class="user-name">Admin Utama</div>
+        <div class="user-role">Superadmin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">&#9776;</button>
+      <div>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+        <div class="page-subtitle" id="pageSubtitle">Ringkasan data karyawan</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="globalSearch" placeholder="Cari karyawan..." oninput="handleGlobalSearch(this.value)">
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <span>+</span> Tambah Karyawan
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Dashboard Page -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">&#9775;</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Karyawan</div>
+          <div class="stat-change up">&#9650; 12% dari bulan lalu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">&#10003;</div>
+          <div class="stat-value" id="statActive">0</div>
+          <div class="stat-label">Aktif</div>
+          <div class="stat-change up">&#9650; 8% dari bulan lalu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">&#9203;</div>
+          <div class="stat-value" id="statProbation">0</div>
+          <div class="stat-label">Masa Percobaan</div>
+          <div class="stat-change down">&#9660; 3% dari bulan lalu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">&#10006;</div>
+          <div class="stat-value" id="statInactive">0</div>
+          <div class="stat-label">Nonaktif</div>
+          <div class="stat-change down">&#9660; 2% dari bulan lalu</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Karyawan Terbaru</div>
+        <button class="btn btn-secondary" onclick="navigateTo('employees')">Lihat Semua &#8594;</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Karyawan</th>
+              <th>Posisi</th>
+              <th>Departemen</th>
+              <th>Status</th>
+              <th>Bergabung</th>
+            </tr>
+          </thead>
+          <tbody id="recentTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Employees Page -->
+    <div class="page" id="page-employees">
+      <div class="section-header">
+        <div class="section-actions">
+          <div class="filter-group">
+            <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Semua</button>
+            <button class="filter-btn" data-filter="Aktif" onclick="setFilter('Aktif', this)">Aktif</button>
+            <button class="filter-btn" data-filter="Percobaan" onclick="setFilter('Percobaan', this)">Percobaan</button>
+            <button class="filter-btn" data-filter="Nonaktif" onclick="setFilter('Nonaktif', this)">Nonaktif</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTable('name')">Karyawan &#8597;</th>
+              <th onclick="sortTable('position')">Posisi &#8597;</th>
+              <th onclick="sortTable('department')">Departemen &#8597;</th>
+              <th onclick="sortTable('status')">Status &#8597;</th>
+              <th onclick="sortTable('joinDate')">Bergabung &#8597;</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTable"></tbody>
+        </table>
+        <div class="pagination">
+          <div class="pagination-info" id="paginationInfo">Menampilkan 0 karyawan</div>
+          <div class="pagination-btns" id="paginationBtns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Departments Page -->
+    <div class="page" id="page-departments">
+      <div class="section-header">
+        <div class="section-title">Departemen</div>
+      </div>
+      <div class="dept-grid" id="deptGrid"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="employeeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Tambah Karyawan</div>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <form id="employeeForm" class="form-grid" onsubmit="return false">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap *</label>
+          <input class="form-input" type="text" id="formName" placeholder="Masukkan nama" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-input" type="email" id="formEmail" placeholder="email@perusahaan.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Posisi *</label>
+          <input class="form-input" type="text" id="formPosition" placeholder="Jabatan" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departemen *</label>
+          <select class="form-select" id="formDepartment" required>
+            <option value="">Pilih departemen</option>
+            <option value="Teknologi">Teknologi</option>
+            <option value="Produk">Produk</option>
+            <option value="Desain">Desain</option>
+            <option value="Marketing">Marketing</option>
+            <option value="HR">HR</option>
+            <option value="Keuangan">Keuangan</option>
+            <option value="Operasional">Operasional</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status *</label>
+          <select class="form-select" id="formStatus" required>
+            <option value="Aktif">Aktif</option>
+            <option value="Percobaan">Masa Percobaan</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Bergabung</label>
+          <input class="form-input" type="date" id="formJoinDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Telepon</label>
+          <input class="form-input" type="tel" id="formPhone" placeholder="08xxxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gaji (Rp)</label>
+          <input class="form-input" type="number" id="formSalary" placeholder="0">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" id="formSubmitBtn" onclick="saveEmployee()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Detail Karyawan</div>
+      <button class="modal-close" onclick="closeDetailModal()">&#10005;</button>
+    </div>
+    <div class="modal-body" id="detailContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeDetailModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-icon">&#9888;</div>
+    <div class="confirm-title" id="confirmTitle">Hapus Karyawan?</div>
+    <div class="confirm-text" id="confirmText">Apakah Anda yakin ingin menghapus karyawan ini? Tindakan ini tidak dapat dibatalkan.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Batal</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const AVATAR_COLORS = ['color-1','color-2','color-3','color-4','color-5','color-6','color-7','color-8'];
+
+let employees = [
+  { id: 1, name: 'Ahmad Rizki Pratama', email: 'ahmad.pratama@karyawanku.com', position: 'Senior Frontend Developer', department: 'Teknologi', status: 'Aktif', joinDate: '2022-03-15', phone: '081234567890', salary: 15000000, color: 'color-1' },
+  { id: 2, name: 'Siti Nurhaliza', email: 'siti.nurhaliza@karyawanku.com', position: 'Product Manager', department: 'Produk', status: 'Aktif', joinDate: '2021-08-01', phone: '081234567891', salary: 18000000, color: 'color-2' },
+  { id: 3, name: 'Budi Santoso', email: 'budi.santoso@karyawanku.com', position: 'UI/UX Designer', department: 'Desain', status: 'Aktif', joinDate: '2023-01-10', phone: '081234567892', salary: 12000000, color: 'color-3' },
+  { id: 4, name: 'Dewi Kartika', email: 'dewi.kartika@karyawanku.com', position: 'Backend Developer', department: 'Teknologi', status: 'Percobaan', joinDate: '2025-11-01', phone: '081234567893', salary: 11000000, color: 'color-4' },
+  { id: 5, name: 'Farhan Maulana', email: 'farhan.maulana@karyawanku.com', position: 'Marketing Lead', department: 'Marketing', status: 'Aktif', joinDate: '2022-06-20', phone: '081234567894', salary: 14000000, color: 'color-5' },
+  { id: 6, name: 'Gita Puspita Sari', email: 'gita.puspita@karyawanku.com', position: 'HR Specialist', department: 'HR', status: 'Aktif', joinDate: '2023-04-05', phone: '081234567895', salary: 10000000, color: 'color-6' },
+  { id: 7, name: 'Hendra Wijaya', email: 'hendra.wijaya@karyawanku.com', position: 'Financial Analyst', department: 'Keuangan', status: 'Aktif', joinDate: '2021-12-01', phone: '081234567896', salary: 13000000, color: 'color-7' },
+  { id: 8, name: 'Indira Cahyani', email: 'indira.cahyani@karyawanku.com', position: 'DevOps Engineer', department: 'Teknologi', status: 'Aktif', joinDate: '2022-09-15', phone: '081234567897', salary: 16000000, color: 'color-8' },
+  { id: 9, name: 'Joko Susilo', email: 'joko.susilo@karyawanku.com', position: 'Operations Manager', department: 'Operasional', status: 'Nonaktif', joinDate: '2020-02-10', phone: '081234567898', salary: 17000000, color: 'color-1' },
+  { id: 10, name: 'Kartika Dewi Putri', email: 'kartika.putri@karyawanku.com', position: 'Content Writer', department: 'Marketing', status: 'Percobaan', joinDate: '2025-12-01', phone: '081234567899', salary: 7000000, color: 'color-2' },
+  { id: 11, name: 'Lukman Hakim', email: 'lukman.hakim@karyawanku.com', position: 'Mobile Developer', department: 'Teknologi', status: 'Aktif', joinDate: '2023-07-20', phone: '081234567900', salary: 14000000, color: 'color-3' },
+  { id: 12, name: 'Maya Anggraeni', email: 'maya.anggraeni@karyawanku.com', position: 'QA Engineer', department: 'Teknologi', status: 'Aktif', joinDate: '2022-11-05', phone: '081234567901', salary: 11500000, color: 'color-4' },
+  { id: 13, name: 'Nanda Prasetyo', email: 'nanda.prasetyo@karyawanku.com', position: 'Data Analyst', department: 'Teknologi', status: 'Percobaan', joinDate: '2026-01-15', phone: '081234567902', salary: 10500000, color: 'color-5' },
+  { id: 14, name: 'Olivia Tan', email: 'olivia.tan@karyawanku.com', position: 'Brand Designer', department: 'Desain', status: 'Aktif', joinDate: '2023-03-01', phone: '081234567903', salary: 12500000, color: 'color-6' },
+  { id: 15, name: 'Putra Ramadhan', email: 'putra.ramadhan@karyawanku.com', position: 'System Administrator', department: 'Teknologi', status: 'Aktif', joinDate: '2021-05-18', phone: '081234567904', salary: 13500000, color: 'color-7' },
+  { id: 16, name: 'Rina Wulandari', email: 'rina.wulandari@karyawanku.com', position: 'Talent Acquisition', department: 'HR', status: 'Aktif', joinDate: '2024-02-10', phone: '081234567905', salary: 9500000, color: 'color-8' },
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+let currentPage = 1;
+let sortField = 'name';
+let sortDir = 'asc';
+let editingId = null;
+const perPage = 8;
+let nextId = 17;
+
+function getInitials(name) {
+  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+}
+
+function formatCurrency(n) {
+  return 'Rp ' + Number(n).toLocaleString('id-ID');
+}
+
+function formatDate(d) {
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const date = new Date(d);
+  return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
+}
+
+function getStatusBadge(status) {
+  const map = { 'Aktif': 'badge-active', 'Percobaan': 'badge-probation', 'Nonaktif': 'badge-inactive' };
+  const label = status === 'Percobaan' ? 'Masa Percobaan' : status;
+  return `<span class="badge ${map[status] || ''}">${label}</span>`;
+}
+
+function getFilteredEmployees() {
+  let filtered = [...employees];
+  if (currentFilter !== 'all') {
+    filtered = filtered.filter(e => e.status === currentFilter);
+  }
+  if (currentSearch) {
+    const q = currentSearch.toLowerCase();
+    filtered = filtered.filter(e =>
+      e.name.toLowerCase().includes(q) ||
+      e.email.toLowerCase().includes(q) ||
+      e.position.toLowerCase().includes(q) ||
+      e.department.toLowerCase().includes(q)
+    );
+  }
+  filtered.sort((a, b) => {
+    let va = a[sortField] || '';
+    let vb = b[sortField] || '';
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (va < vb) return sortDir === 'asc' ? -1 : 1;
+    if (va > vb) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+  return filtered;
+}
+
+function renderDashboard() {
+  const total = employees.length;
+  const active = employees.filter(e => e.status === 'Aktif').length;
+  const probation = employees.filter(e => e.status === 'Percobaan').length;
+  const inactive = employees.filter(e => e.status === 'Nonaktif').length;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statProbation').textContent = probation;
+  document.getElementById('statInactive').textContent = inactive;
+  document.getElementById('empCount').textContent = total;
+
+  const recent = [...employees].sort((a, b) => new Date(b.joinDate) - new Date(a.joinDate)).slice(0, 5);
+  const tbody = document.getElementById('recentTable');
+  tbody.innerHTML = recent.map(e => `
+    <tr onclick="showDetail(${e.id})" style="cursor:pointer">
+      <td>
+        <div class="employee-cell">
+          <div class="employee-avatar ${e.color}">${getInitials(e.name)}</div>
+          <div>
+            <div class="employee-name">${e.name}</div>
+            <div class="employee-email">${e.email}</div>
+          </div>
+        </div>
+      </td>
+      <td>${e.position}</td>
+      <td><span class="dept-badge">${e.department}</span></td>
+      <td>${getStatusBadge(e.status)}</td>
+      <td>${formatDate(e.joinDate)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderEmployeeTable() {
+  const filtered = getFilteredEmployees();
+  const totalPages = Math.ceil(filtered.length / perPage) || 1;
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * perPage;
+  const pageData = filtered.slice(start, start + perPage);
+
+  const tbody = document.getElementById('employeeTable');
+
+  if (pageData.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6">
+      <div class="empty-state">
+        <div class="empty-icon">&#128269;</div>
+        <div class="empty-text">Tidak ada karyawan ditemukan</div>
+        <div class="empty-sub">Coba ubah filter atau kata kunci pencarian</div>
+      </div>
+    </td></tr>`;
+  } else {
+    tbody.innerHTML = pageData.map(e => `
+      <tr>
+        <td>
+          <div class="employee-cell">
+            <div class="employee-avatar ${e.color}">${getInitials(e.name)}</div>
+            <div>
+              <div class="employee-name">${e.name}</div>
+              <div class="employee-email">${e.email}</div>
+            </div>
+          </div>
+        </td>
+        <td>${e.position}</td>
+        <td><span class="dept-badge">${e.department}</span></td>
+        <td>${getStatusBadge(e.status)}</td>
+        <td>${formatDate(e.joinDate)}</td>
+        <td>
+          <div class="actions-cell">
+            <button class="action-btn" title="Detail" onclick="showDetail(${e.id})">&#128065;</button>
+            <button class="action-btn" title="Edit" onclick="openEditModal(${e.id})">&#9998;</button>
+            <button class="action-btn delete" title="Hapus" onclick="confirmDelete(${e.id})">&#128465;</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('paginationInfo').textContent =
+    `Menampilkan ${pageData.length} dari ${filtered.length} karyawan`;
+
+  const btns = document.getElementById('paginationBtns');
+  let btnHtml = '';
+  if (currentPage > 1) btnHtml += `<button class="page-btn" onclick="goToPage(${currentPage-1})">&#8249;</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    btnHtml += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+  }
+  if (currentPage < totalPages) btnHtml += `<button class="page-btn" onclick="goToPage(${currentPage+1})">&#8250;</button>`;
+  btns.innerHTML = btnHtml;
+}
+
+function renderDepartments() {
+  const depts = {};
+  employees.forEach(e => {
+    if (!depts[e.department]) depts[e.department] = 0;
+    depts[e.department]++;
+  });
+  const icons = { 'Teknologi': '&#9881;', 'Produk': '&#9733;', 'Desain': '&#9998;', 'Marketing': '&#9978;', 'HR': '&#9734;', 'Keuangan': '&#8364;', 'Operasional': '&#9878;' };
+  const grid = document.getElementById('deptGrid');
+  grid.innerHTML = Object.entries(depts).map(([name, count]) => `
+    <div class="dept-card" onclick="filterByDept('${name}')">
+      <div class="dept-card-icon">${icons[name] || '&#9632;'}</div>
+      <div class="dept-card-name">${name}</div>
+      <div class="dept-card-count">${count} karyawan</div>
+    </div>
+  `).join('');
+}
+
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+
+  const titles = { dashboard: ['Dashboard', 'Ringkasan data karyawan'], employees: ['Karyawan', 'Kelola data karyawan'], departments: ['Departemen', 'Daftar departemen'] };
+  document.getElementById('pageTitle').textContent = titles[page][0];
+  document.getElementById('pageSubtitle').textContent = titles[page][1];
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'employees') renderEmployeeTable();
+  if (page === 'departments') renderDepartments();
+
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  currentPage = 1;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEmployeeTable();
+}
+
+function filterByDept(dept) {
+  currentFilter = 'all';
+  currentSearch = dept;
+  document.getElementById('globalSearch').value = dept;
+  currentPage = 1;
+  navigateTo('employees');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+  renderEmployeeTable();
+}
+
+function handleGlobalSearch(val) {
+  currentSearch = val;
+  currentPage = 1;
+  const activePage = document.querySelector('.page.active').id.replace('page-', '');
+  if (activePage !== 'employees') navigateTo('employees');
+  renderEmployeeTable();
+}
+
+function sortTable(field) {
+  if (sortField === field) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
+  else { sortField = field; sortDir = 'asc'; }
+  renderEmployeeTable();
+}
+
+function goToPage(p) { currentPage = p; renderEmployeeTable(); }
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Tambah Karyawan';
+  document.getElementById('formSubmitBtn').textContent = 'Simpan';
+  document.getElementById('employeeForm').reset();
+  document.getElementById('formJoinDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('employeeModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const emp = employees.find(e => e.id === id);
+  if (!emp) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Karyawan';
+  document.getElementById('formSubmitBtn').textContent = 'Perbarui';
+  document.getElementById('formName').value = emp.name;
+  document.getElementById('formEmail').value = emp.email;
+  document.getElementById('formPosition').value = emp.position;
+  document.getElementById('formDepartment').value = emp.department;
+  document.getElementById('formStatus').value = emp.status;
+  document.getElementById('formJoinDate').value = emp.joinDate;
+  document.getElementById('formPhone').value = emp.phone;
+  document.getElementById('formSalary').value = emp.salary;
+  document.getElementById('employeeModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('employeeModal').classList.remove('show');
+  editingId = null;
+}
+
+function saveEmployee() {
+  const name = document.getElementById('formName').value.trim();
+  const email = document.getElementById('formEmail').value.trim();
+  const position = document.getElementById('formPosition').value.trim();
+  const department = document.getElementById('formDepartment').value;
+  const status = document.getElementById('formStatus').value;
+  const joinDate = document.getElementById('formJoinDate').value;
+  const phone = document.getElementById('formPhone').value.trim();
+  const salary = parseInt(document.getElementById('formSalary').value) || 0;
+
+  if (!name || !email || !position || !department) {
+    showToast('Harap isi semua field yang wajib', 'error');
+    return;
+  }
+
+  if (editingId) {
+    const emp = employees.find(e => e.id === editingId);
+    if (emp) {
+      Object.assign(emp, { name, email, position, department, status, joinDate, phone, salary });
+      showToast('Data karyawan berhasil diperbarui', 'success');
+    }
+  } else {
+    const color = AVATAR_COLORS[employees.length % AVATAR_COLORS.length];
+    employees.push({ id: nextId++, name, email, position, department, status, joinDate: joinDate || new Date().toISOString().split('T')[0], phone, salary, color });
+    showToast('Karyawan baru berhasil ditambahkan', 'success');
+  }
+
+  closeModal();
+  renderAll();
+}
+
+function confirmDelete(id) {
+  const emp = employees.find(e => e.id === id);
+  if (!emp) return;
+  document.getElementById('confirmText').textContent = `Apakah Anda yakin ingin menghapus "${emp.name}"? Tindakan ini tidak dapat dibatalkan.`;
+  document.getElementById('confirmBtn').onclick = () => deleteEmployee(id);
+  document.getElementById('confirmDialog').classList.add('show');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmDialog').classList.remove('show');
+}
+
+function deleteEmployee(id) {
+  employees = employees.filter(e => e.id !== id);
+  closeConfirm();
+  showToast('Karyawan berhasil dihapus', 'success');
+  renderAll();
+}
+
+function showDetail(id) {
+  const emp = employees.find(e => e.id === id);
+  if (!emp) return;
+  const content = document.getElementById('detailContent');
+  content.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-avatar ${emp.color}">${getInitials(emp.name)}</div>
+      <div>
+        <div class="detail-name">${emp.name}</div>
+        <div class="detail-position">${emp.position}</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Email</div>
+        <div class="detail-value">${emp.email}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Telepon</div>
+        <div class="detail-value">${emp.phone || '-'}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Departemen</div>
+        <div class="detail-value">${emp.department}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value">${getStatusBadge(emp.status)}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Tanggal Bergabung</div>
+        <div class="detail-value">${formatDate(emp.joinDate)}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Gaji</div>
+        <div class="detail-value">${formatCurrency(emp.salary)}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  const icons = { success: '&#10003;', error: '&#10005;', info: '&#9432;' };
+  toast.innerHTML = `<span class="toast-icon">${icons[type] || icons.info}</span><span class="toast-message">${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.classList.add('removing'); setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+function renderAll() {
+  renderDashboard();
+  renderEmployeeTable();
+  renderDepartments();
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('show');
+  }
+  if (e.target.classList.contains('confirm-overlay')) {
+    e.target.classList.remove('show');
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.show, .confirm-overlay.show').forEach(m => m.classList.remove('show'));
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
